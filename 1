@@ -1,0 +1,476 @@
+{% comment %}
+  ETIQUETAS FLIP 3D PRO v2.6.1
+  - Fix schema: corner_hover_text default no vacío.
+{% endcomment %}
+
+{% liquid
+  assign s = section.settings
+%}
+
+<section
+  id="flip-pro-{{ section.id }}"
+  class="flip-pro {% if s.section_width == 'page-width' %}page-width{% endif %}"
+  data-axis="{{ s.flip_axis }}"
+  data-ease="{{ s.flip_timing }}"
+  style="
+    --fp-gap: {{ s.items_gap }}px;
+    --fp-radius: {{ s.card_radius }}px;
+    --fp-border-w: {{ s.card_border_width }}px;
+    --fp-border-c: {{ s.card_border_color }};
+    --fp-shadow: {{ s.card_shadow }};
+    --fp-minh: {{ s.card_min_height }}px;
+    --fp-pad: {{ s.card_padding }}px;
+    --fp-img-w: {{ s.image_width_percent }}%;
+    --fp-front-bg: {{ s.front_bg }};
+    --fp-front-fg: {{ s.front_color }};
+    --fp-back-bg: {{ s.back_bg }};
+    --fp-back-fg: {{ s.back_color }};
+    --fp-title-size: {{ s.front_title_size }}px;
+    --fp-subtitle-size: {{ s.front_subtitle_size }}px;
+    --fp-back-font-size: {{ s.back_font_size }}px;
+    --fp-float-amp: {{ s.float_amp }}px;
+    --fp-float-speed: {{ s.float_speed }}s;
+    --fp-duration: {{ s.flip_duration }}ms;
+    --fp-ar-w: {{ s.aspect_w }};
+    --fp-ar-h: {{ s.aspect_h }};
+    padding: {{ s.padding_top }}px {{ s.padding_x }}px {{ s.padding_bottom }}px {{ s.padding_x }}px;
+  "
+>
+  <header class="fp-head" style="text-align: {{ s.head_align }}; margin-bottom: {{ s.head_gap }}px;">
+    {% if s.heading != blank %}
+      <h2 class="fp-title" style="font-size: {{ s.heading_size }}px; color: {{ s.heading_color }}; margin: 0 0 8px 0;">
+        {{ s.heading }}
+      </h2>
+    {% endif %}
+    {% if s.subheading != blank %}
+      <p class="fp-subtitle" style="font-size: {{ s.subheading_size }}px; color: {{ s.subheading_color }}; margin: 0;">
+        {{ s.subheading }}
+      </p>
+    {% endif %}
+  </header>
+
+  <ul class="fp-grid" role="list"
+      style="
+        --cols-d: {{ s.columns_desktop }};
+        --cols-t: {{ s.columns_tablet }};
+        --cols-m: {{ s.columns_mobile }};
+      ">
+    {% for block in section.blocks %}
+      {% assign b = block.settings %}
+      {% assign front_bg = b.front_bg_override | default: s.front_bg %}
+      {% assign front_fg = b.front_color_override | default: s.front_color %}
+      {% assign back_bg  = b.back_bg_override  | default: s.back_bg %}
+      {% assign back_fg  = b.back_color_override | default: s.back_color %}
+
+      <li class="fp-item" style="--ox: {{ b.offset_x }}%; --oy: {{ b.offset_y }}%;" {{ block.shopify_attributes }}>
+        {% assign target = '' %}
+        {% if b.open_new_tab %}{% assign target = '_blank' %}{% endif %}
+
+        <a href="{{ b.link_url | default: '#' }}"
+           target="{{ target }}"
+           class="fp-card{% if b.float_enable %} is-floating{% endif %} {{ b.card_style }}"
+           data-axis="{{ s.flip_axis }}"
+           data-navigate="{{ b.tap_navigate_after_flip }}"
+           aria-label="{{ b.front_title | default: 'Etiqueta' }}"
+           style="
+             --fp-front-bg: {{ front_bg }};
+             --fp-front-fg: {{ front_fg }};
+             --fp-back-bg: {{ back_bg }};
+             --fp-back-fg: {{ back_fg }};
+             {% if b.card_padding_override > -1 %}--fp-pad: {{ b.card_padding_override }}px;{% endif %}
+             {% if b.image_width_percent_override > 0 %}--fp-img-w: {{ b.image_width_percent_override }}%;{% endif %}
+           ">
+          <span class="fp-skin{% if b.card_style == 'style-neon' %} neon{% endif %}{% if b.card_style == 'style-corners' %} corners{% endif %}"
+                {% if b.card_style == 'style-corners' and b.corner_hover_text != blank %}data-corner-text="{{ b.corner_hover_text | escape }}"{% endif %}></span>
+
+          <div class="fp-card__inner {% if s.aspect_mode == 'fixed' %}has-aspect{% endif %}">
+            <div class="fp-face fp-front fp-align-{{ b.content_align }}">
+              <div class="fp-media">
+                {% if b.front_image != blank %}
+                  <img class="fp-img"
+                       src="{{ b.front_image | image_url: width: 1200 }}"
+                       alt="{{ b.front_title | escape }}"
+                       width="{{ b.front_image.width }}"
+                       height="{{ b.front_image.height }}"
+                       loading="lazy"
+                       style="object-fit: {{ b.image_fit }};">
+                {% else %}
+                  <div class="fp-img-fallback" aria-hidden="true">
+                    {% if b.front_icon_text != blank %}<span class="fp-icon">{{ b.front_icon_text }}</span>{% endif %}
+                  </div>
+                {% endif %}
+              </div>
+              <div class="fp-text">
+                <h3 class="fp-front-title"
+                    style="font-size: {% if b.front_title_size_override > 0 %}{{ b.front_title_size_override }}px{% else %}var(--fp-title-size){% endif %}; color: var(--fp-front-fg);">
+                  {{ b.front_title | default: 'Etiqueta' }}
+                </h3>
+                {% if b.front_subtitle != blank %}
+                  <p class="fp-front-subtitle"
+                     style="font-size: {% if b.front_subtitle_size_override > 0 %}{{ b.front_subtitle_size_override }}px{% else %}var(--fp-subtitle-size){% endif %}; color: var(--fp-front-fg); opacity:.9;">
+                    {{ b.front_subtitle }}
+                  </p>
+                {% endif %}
+              </div>
+            </div>
+
+            <div class="fp-face fp-back fp-align-{{ b.content_align }}">
+              <div class="fp-media fp-media--back" {% unless s.show_back_media %}style="display:none"{% endunless %}>
+                {% if b.back_image != blank %}
+                  <img class="fp-img"
+                       src="{{ b.back_image | image_url: width: 1200 }}"
+                       alt=""
+                       width="{{ b.back_image.width }}"
+                       height="{{ b.back_image.height }}"
+                       loading="lazy"
+                       style="object-fit: {{ b.image_fit }};">
+                {% endif %}
+              </div>
+              <div class="fp-back-content rte"
+                   style="font-size: {% if b.back_font_size_override > 0 %}{{ b.back_font_size_override }}px{% else %}var(--fp-back-font-size){% endif %}; color: var(--fp-back-fg);">
+                {% if b.back_richtext != blank %}
+                  {{ b.back_richtext }}
+                {% else %}
+                  <p>Agrega contenido en el dorso: descripción, bullets, CTA, etc.</p>
+                {% endif %}
+              </div>
+            </div>
+          </div>
+        </a>
+      </li>
+    {% endfor %}
+  </ul>
+</section>
+
+<style>
+  #flip-pro-{{ section.id }}{ position:relative; width:100%; }
+  #flip-pro-{{ section.id }}.page-width{ max-width: {{ s.max_width }}px; margin-inline:auto; }
+
+  #flip-pro-{{ section.id }} .fp-grid{
+    display:grid; gap: var(--fp-gap, 16px);
+    grid-template-columns: repeat(var(--cols-d,3), minmax(0,1fr));
+  }
+  @media (max-width: 1024px){
+    #flip-pro-{{ section.id }} .fp-grid{ grid-template-columns: repeat(var(--cols-t,3), minmax(0,1fr)); }
+  }
+  @media (max-width: 768px){
+    #flip-pro-{{ section.id }} .fp-grid{ grid-template-columns: repeat(var(--cols-m,1), minmax(0,1fr)); }
+  }
+
+  #flip-pro-{{ section.id }} .fp-item{ transform: translate(var(--ox,0%), var(--oy,0%)); will-change: transform; }
+
+  #flip-pro-{{ section.id }} .fp-card{
+    position:relative;
+    display:block; text-decoration:none; color:inherit;
+    perspective: 1200px;
+    min-height: var(--fp-minh, 240px);
+    isolation:isolate;
+  }
+  #flip-pro-{{ section.id }} .fp-card__inner{
+    position:relative; width:100%; height:100%;
+    border-radius: var(--fp-radius, 16px);
+    border: var(--fp-border-w,1px) {{ s.card_border_style }} var(--fp-border-c, rgba(0,0,0,.12));
+    box-shadow: var(--fp-shadow, 0 10px 28px rgba(0,0,0,.08));
+    transform-style: preserve-3d;
+    transition: transform var(--fp-duration, 400ms) var(--fp-ease, ease), box-shadow .25s ease;
+    overflow:hidden; background: transparent;
+    {% if s.aspect_mode == 'fixed' %}aspect-ratio: var(--fp-ar-w) / var(--fp-ar-h);{% endif %}
+  }
+
+  #flip-pro-{{ section.id }} .fp-skin{ position:absolute; inset:0; border-radius: var(--fp-radius, 16px); z-index:0; pointer-events:none; }
+
+  /* NEÓN (adaptado de tu snippet 2) */
+  #flip-pro-{{ section.id }} .fp-card.style-neon .fp-skin.neon{
+    background-image: linear-gradient(163deg, #00ff75 0%, #3700ff 100%);
+    transition: box-shadow .3s ease, transform .3s ease, border-radius .3s ease;
+    border-radius: 20px;
+  }
+  #flip-pro-{{ section.id }} .fp-card.style-neon .fp-card__inner{
+    background:#1a1a1a; border: none; border-radius: 20px;
+    transition: transform .2s ease, border-radius .2s ease;
+  }
+  #flip-pro-{{ section.id }} .fp-card.style-neon:hover .fp-card__inner{ transform: scale(0.98); border-radius: 20px; }
+  #flip-pro-{{ section.id }} .fp-card.style-neon:hover .fp-skin.neon{ box-shadow: 0px 0px 30px 1px rgba(0, 255, 117, 0.30); }
+
+  /* ESQUINAS EXPANSIVAS (adaptado de tu snippet 1) */
+  #flip-pro-{{ section.id }} .fp-card.style-corners .fp-skin.corners::before,
+  #flip-pro-{{ section.id }} .fp-card.style-corners .fp-skin.corners::after{
+    content:"";
+    position:absolute;
+    width: 20%; height: 20%;
+    background-color: {{ s.corners_bg | default: '#c8eaff' }};
+    transition: all .5s ease;
+  }
+  #flip-pro-{{ section.id }} .fp-card.style-corners .fp-skin.corners::before{
+    top:0; right:0; border-radius: 0 15px 0 100%;
+  }
+  #flip-pro-{{ section.id }} .fp-card.style-corners .fp-skin.corners::after{
+    bottom:0; left:0; border-radius: 0 100% 0 15px;
+  }
+  #flip-pro-{{ section.id }} .fp-card.style-corners:hover .fp-skin.corners::before,
+  #flip-pro-{{ section.id }} .fp-card.style-corners:hover .fp-skin.corners::after{
+    width:100%; height:100%; border-radius: 15px;
+  }
+  #flip-pro-{{ section.id }} .fp-card.style-corners:hover .fp-skin.corners::after{
+    content: attr(data-corner-text);
+    display:flex; align-items:center; justify-content:center;
+    font-weight: 700; font-size: 22px; color: #0a2540;
+  }
+
+  #flip-pro-{{ section.id }} .fp-face{
+    position:absolute; inset:0; padding: var(--fp-pad, 16px);
+    display:grid; grid-template-rows: auto 1fr; gap: 12px;
+    backface-visibility: hidden;
+    z-index:1;
+  }
+  #flip-pro-{{ section.id }} .fp-front{ background: var(--fp-front-bg, #fff); color: var(--fp-front-fg, #111); }
+  #flip-pro-{{ section.id }} .fp-back{ background: var(--fp-back-bg, #111); color: var(--fp-back-fg, #fff); transform: rotateY(180deg); }
+  #flip-pro-{{ section.id }} [data-axis="x"] .fp-back{ transform: rotateX(180deg); }
+
+  #flip-pro-{{ section.id }} .fp-align-left{ align-content:start; justify-items:start; text-align:left; }
+  #flip-pro-{{ section.id }} .fp-align-center{ align-content:center; justify-items:center; text-align:center; }
+  #flip-pro-{{ section.id }} .fp-align-right{ align-content:end; justify-items:end; text-align:right; }
+
+  #flip-pro-{{ section.id }} .fp-media{ display:grid; place-items:center; }
+  #flip-pro-{{ section.id }} .fp-img{ width: var(--fp-img-w, 60%); height:auto; border-radius: {{ s.image_radius }}px; }
+  #flip-pro-{{ section.id }} .fp-img-fallback{
+    width: var(--fp-img-w, 60%); aspect-ratio: 1/1; border-radius: {{ s.image_radius }}px;
+    background: radial-gradient(65% 65% at 30% 30%, #f2f2f2, #e8e8e8);
+    display:grid; place-items:center; font-size: clamp(1.6rem, 1.2rem + 2vw, 3rem); color: #555;
+  }
+
+  #flip-pro-{{ section.id }} .fp-text{ display:grid; gap: 6px; }
+  #flip-pro-{{ section.id }} .fp-front-title{ margin:0; line-height:1.15; }
+  #flip-pro-{{ section.id }} .fp-front-subtitle{ margin:0; }
+
+  #flip-pro-{{ section.id }} [data-axis="y"]:hover .fp-card__inner{ transform: rotateY(180deg); }
+  #flip-pro-{{ section.id }} [data-axis="x"]:hover .fp-card__inner{ transform: rotateX(180deg); }
+
+  #flip-pro-{{ section.id }} .fp-card.is-floating .fp-card__inner{
+    animation: fp-float var(--fp-float-speed, 8s) ease-in-out infinite;
+  }
+  @keyframes fp-float{ 0%,100%{ transform: translateY(0) } 50%{ transform: translateY(calc(var(--fp-float-amp, 8px) * -1)) } }
+
+  #flip-pro-{{ section.id }} .fp-card:hover .fp-card__inner{ box-shadow: 0 18px 46px rgba(0,0,0,.14); }
+  #flip-pro-{{ section.id }} .fp-card:focus-visible .fp-card__inner{ outline: 2px solid rgba(0,0,0,.18); outline-offset: 3px; }
+
+  @media (prefers-reduced-motion: reduce){
+    #flip-pro-{{ section.id }} .fp-card__inner{ transition: none; }
+    #flip-pro-{{ section.id }} .fp-card.is-floating .fp-card__inner{ animation: none; }
+  }
+</style>
+
+<script>
+(() => {
+  const root = document.getElementById('flip-pro-{{ section.id }}');
+  if (!root) return;
+
+  const easeMap = {
+    'ease': 'ease',
+    'ease-in-out': 'cubic-bezier(.22,.8,.22,1)',
+    'springy': 'cubic-bezier(.175, .885, .335, 1.15)'
+  };
+  const timing = root.dataset.ease || 'ease';
+  root.style.setProperty('--fp-ease', easeMap[timing] || 'ease');
+
+  const isTouch = () => window.matchMedia('(hover: none)').matches;
+
+  root.querySelectorAll('.fp-card').forEach((card) => {
+    card.addEventListener('click', (e) => {
+      if (!isTouch()) return;
+      const navigateAfterFlip = card.dataset.navigate === 'true';
+      const inner = card.querySelector('.fp-card__inner');
+      const axis = card.getAttribute('data-axis') || 'y';
+
+      if (!card.dataset.flipped) {
+        e.preventDefault();
+        card.dataset.flipped = '1';
+        inner.style.transform = axis === 'x' ? 'rotateX(180deg)' : 'rotateY(180deg)';
+        if (!navigateAfterFlip) {
+          setTimeout(() => {
+            delete card.dataset.flipped;
+            inner.style.transform = '';
+          }, 1800);
+        }
+      } else {
+        if (card.getAttribute('href') === '#') {
+          e.preventDefault();
+          delete card.dataset.flipped;
+          inner.style.transform = '';
+        }
+      }
+    }, { passive: false });
+  });
+
+  document.addEventListener('shopify:section:load', (ev) => {
+    if (ev.detail.sectionId === '{{ section.id }}') {
+      // re-init si hace falta
+    }
+  });
+})();
+</script>
+
+{% schema %}
+{
+  "name": "Etiquetas Flip 3D PRO",
+  "max_blocks": 12,
+  "settings": [
+    { "type": "select", "id": "section_width", "label": "Ancho de sección", "options": [
+      { "value": "page-width", "label": "Contenido (centrado)" },
+      { "value": "full-width", "label": "Ancho completo" }
+    ], "default": "page-width" },
+
+    { "type": "range", "id": "max_width", "label": "Ancho máximo (px)", "min": 800, "max": 1800, "step": 10, "default": 1200 },
+    { "type": "range", "id": "padding_x", "label": "Padding lateral (px)", "min": 0, "max": 60, "step": 2, "default": 24 },
+    { "type": "range", "id": "padding_top", "label": "Padding superior (px)", "min": 0, "max": 200, "step": 5, "default": 60 },
+    { "type": "range", "id": "padding_bottom", "label": "Padding inferior (px)", "min": 0, "max": 200, "step": 5, "default": 60 },
+
+    { "type": "text", "id": "heading", "label": "Título", "default": "Explora etiquetas destacadas" },
+    { "type": "range", "id": "heading_size", "label": "Tamaño del título (px)", "min": 16, "max": 72, "step": 1, "default": 32 },
+    { "type": "color", "id": "heading_color", "label": "Color del título", "default": "#111111" },
+    { "type": "text", "id": "subheading", "label": "Subtítulo", "default": "Pasa el mouse o toca para ver el dorso" },
+    { "type": "range", "id": "subheading_size", "label": "Tamaño del subtítulo (px)", "min": 12, "max": 40, "step": 1, "default": 18 },
+    { "type": "color", "id": "subheading_color", "label": "Color del subtítulo", "default": "#444444" },
+    { "type": "select", "id": "head_align", "label": "Alineación del encabezado", "options": [
+      { "value": "left", "label": "Izquierda" },
+      { "value": "center", "label": "Centro" },
+      { "value": "right", "label": "Derecha" }
+    ], "default": "left" },
+    { "type": "range", "id": "head_gap", "label": "Espacio bajo encabezado (px)", "min": 0, "max": 80, "step": 2, "default": 16 },
+
+    { "type": "header", "content": "Layout" },
+    { "type": "range", "id": "columns_desktop", "label": "Columnas (desktop)", "min": 1, "max": 4, "step": 1, "default": 3 },
+    { "type": "range", "id": "columns_tablet", "label": "Columnas (tablet)", "min": 1, "max": 3, "step": 1, "default": 3 },
+    { "type": "select", "id": "columns_mobile", "label": "Columnas (móvil)", "options": [
+      { "value": "1", "label": "1" },
+      { "value": "2", "label": "2" }
+    ], "default": "1" },
+    { "type": "range", "id": "items_gap", "label": "Separación entre tarjetas (px)", "min": 0, "max": 48, "step": 2, "default": 16 },
+
+    { "type": "header", "content": "Tarjeta (global)" },
+    { "type": "range", "id": "card_min_height", "label": "Altura mínima (px)", "min": 140, "max": 420, "step": 10, "default": 240 },
+    { "type": "select", "id": "aspect_mode", "label": "Modo de aspecto", "options": [
+      { "value": "auto", "label": "Auto (según contenido)" },
+      { "value": "fixed", "label": "Fijo (aspect-ratio)" }
+    ], "default": "auto" },
+    { "type": "range", "id": "aspect_w", "label": "Aspecto: ancho (si fijo)", "min": 1, "max": 32, "step": 1, "default": 4 },
+    { "type": "range", "id": "aspect_h", "label": "Aspecto: alto (si fijo)", "min": 1, "max": 32, "step": 1, "default": 3 },
+
+    { "type": "range", "id": "card_padding", "label": "Padding interno (px)", "min": 0, "max": 48, "step": 2, "default": 16 },
+    { "type": "range", "id": "card_radius", "label": "Radio de borde (px)", "min": 0, "max": 48, "step": 2, "default": 16 },
+    { "type": "select", "id": "card_border_style", "label": "Estilo de borde", "options": [
+      { "value": "solid", "label": "Sólido" },
+      { "value": "dashed", "label": "Punteado" },
+      { "value": "dotted", "label": "Discontinuo" }
+    ], "default": "solid" },
+    { "type": "range", "id": "card_border_width", "label": "Grosor del borde (px)", "min": 0, "max": 8, "step": 1, "default": 1 },
+    { "type": "color", "id": "card_border_color", "label": "Color del borde", "default": "#00000020" },
+    { "type": "text", "id": "card_shadow", "label": "Sombra (CSS)", "default": "0 10px 28px rgba(0,0,0,.08)" },
+
+    { "type": "header", "content": "Colores globales por cara" },
+    { "type": "color", "id": "front_bg", "label": "Fondo (frente)", "default": "#ffffff" },
+    { "type": "color", "id": "front_color", "label": "Texto (frente)", "default": "#111111" },
+    { "type": "color", "id": "back_bg", "label": "Fondo (dorso)", "default": "#111111" },
+    { "type": "color", "id": "back_color", "label": "Texto (dorso)", "default": "#ffffff" },
+
+    { "type": "header", "content": "Tipografías globales" },
+    { "type": "range", "id": "front_title_size", "label": "Tamaño título (frente)", "min": 12, "max": 64, "step": 1, "default": 24 },
+    { "type": "range", "id": "front_subtitle_size", "label": "Tamaño subtítulo (frente)", "min": 10, "max": 40, "step": 1, "default": 14 },
+    { "type": "range", "id": "back_font_size", "label": "Tamaño texto (dorso)", "min": 12, "max": 32, "step": 1, "default": 16 },
+
+    { "type": "header", "content": "Imagen" },
+    { "type": "select", "id": "image_fit", "label": "Ajuste imagen (por defecto)", "options": [
+      { "value": "cover", "label": "Cover" },
+      { "value": "contain", "label": "Contain" }
+    ], "default": "cover" },
+    { "type": "range", "id": "image_width_percent", "label": "Ancho imagen (%)", "min": 20, "max": 100, "step": 5, "default": 60 },
+    { "type": "range", "id": "image_radius", "label": "Radio imagen (px)", "min": 0, "max": 48, "step": 2, "default": 10 },
+    { "type": "checkbox", "id": "show_back_media", "label": "Mostrar bloque de imagen en el dorso", "default": false },
+
+    { "type": "header", "content": "Flip & Float" },
+    { "type": "select", "id": "flip_axis", "label": "Eje de giro", "options": [
+      { "value": "y", "label": "Horizontal (Y)" },
+      { "value": "x", "label": "Vertical (X)" }
+    ], "default": "y" },
+    { "type": "range", "id": "flip_duration", "label": "Duración del flip (ms)", "min": 150, "max": 1000, "step": 50, "default": 400 },
+    { "type": "select", "id": "flip_timing", "label": "Curva de animación", "options": [
+      { "value": "ease", "label": "Ease" },
+      { "value": "ease-in-out", "label": "Ease In-Out" },
+      { "value": "springy", "label": "Springy" }
+    ], "default": "ease-in-out" },
+    { "type": "range", "id": "float_amp", "label": "Amplitud de flotado (px)", "min": 0, "max": 24, "step": 1, "default": 8 },
+    { "type": "range", "id": "float_speed", "label": "Velocidad de flotado (s)", "min": 2, "max": 20, "step": 1, "default": 8 },
+
+    { "type": "header", "content": "Extras de estilos" },
+    { "type": "color", "id": "corners_bg", "label": "Color base esquinas (style-corners)", "default": "#c8eaff" }
+  ],
+  "blocks": [
+    {
+      "type": "tag",
+      "name": "Etiqueta",
+      "settings": [
+        { "type": "url", "id": "link_url", "label": "Enlace de la etiqueta" },
+        { "type": "checkbox", "id": "open_new_tab", "label": "Abrir en nueva pestaña", "default": false },
+        { "type": "checkbox", "id": "tap_navigate_after_flip", "label": "Móvil: 1º tap voltea, 2º tap navega", "default": true },
+
+        { "type": "header", "content": "Estilo de tarjeta" },
+        { "type": "select", "id": "card_style", "label": "Estilo visual", "options": [
+          { "value": "", "label": "Base" },
+          { "value": "style-neon", "label": "Neón degradado" },
+          { "value": "style-corners", "label": "Esquinas expansivas" }
+        ], "default": "" },
+        { "type": "text", "id": "corner_hover_text", "label": "Texto al hover (esquinas)", "default": "HELLO", "info": "Solo para 'Esquinas expansivas'. Si no quieres texto, bórralo en el editor." },
+
+        { "type": "header", "content": "Frente" },
+        { "type": "image_picker", "id": "front_image", "label": "Imagen (frente)" },
+        { "type": "text", "id": "front_icon_text", "label": "Fallback/Emoji (si no hay imagen)", "default": "🏷️" },
+        { "type": "text", "id": "front_title", "label": "Título (frente)", "default": "Etiqueta" },
+        { "type": "text", "id": "front_subtitle", "label": "Subtítulo (frente)", "default": "Ver más" },
+
+        { "type": "header", "content": "Dorso" },
+        { "type": "image_picker", "id": "back_image", "label": "Imagen (dorso, opcional)" },
+        { "type": "richtext", "id": "back_richtext", "label": "Contenido (dorso)", "default": "<p>Descripción, bullets o detalle de la etiqueta. Puedes incluir enlaces, negritas y más.</p>" },
+
+        { "type": "header", "content": "Alineación & Imagen" },
+        { "type": "select", "id": "content_align", "label": "Alineación de contenido", "options": [
+          { "value": "left", "label": "Izquierda" },
+          { "value": "center", "label": "Centro" },
+          { "value": "right", "label": "Derecha" }
+        ], "default": "center" },
+        { "type": "select", "id": "image_fit", "label": "Ajuste imagen (override)", "options": [
+          { "value": "cover", "label": "Cover" },
+          { "value": "contain", "label": "Contain" }
+        ], "default": "cover" },
+        { "type": "range", "id": "image_width_percent_override", "label": "Ancho imagen (%) (override)", "min": 0, "max": 100, "step": 5, "default": 0 },
+
+        { "type": "header", "content": "Tipografías (override opcional)" },
+        { "type": "range", "id": "front_title_size_override", "label": "Tamaño título frente (px)", "min": 0, "max": 64, "step": 1, "default": 0 },
+        { "type": "range", "id": "front_subtitle_size_override", "label": "Tamaño subtítulo frente (px)", "min": 0, "max": 40, "step": 1, "default": 0 },
+        { "type": "range", "id": "back_font_size_override", "label": "Tamaño texto dorso (px)", "min": 0, "max": 32, "step": 1, "default": 0 },
+
+        { "type": "header", "content": "Colores (override opcional)" },
+        { "type": "color", "id": "front_bg_override", "label": "Fondo frente" },
+        { "type": "color", "id": "front_color_override", "label": "Texto frente" },
+        { "type": "color", "id": "back_bg_override", "label": "Fondo dorso" },
+        { "type": "color", "id": "back_color_override", "label": "Texto dorso" },
+
+        { "type": "header", "content": "Efectos por etiqueta" },
+        { "type": "checkbox", "id": "float_enable", "label": "Activar flotado", "default": true },
+        { "type": "range", "id": "card_padding_override", "label": "Padding interno (px) (override)", "min": -1, "max": 48, "step": 1, "default": -1, "info": "-1 = usa global" },
+        { "type": "range", "id": "offset_x", "label": "Desplazamiento X (%)", "min": -50, "max": 50, "step": 5, "default": 0 },
+        { "type": "range", "id": "offset_y", "label": "Desplazamiento Y (%)", "min": -50, "max": 50, "step": 5, "default": 0 }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Etiquetas Flip 3D PRO",
+      "blocks": [
+        { "type": "tag", "settings": { "front_title": "Etiqueta 1", "front_subtitle": "Descúbrela", "front_icon_text": "✨", "card_style": "style-neon" } },
+        { "type": "tag", "settings": { "front_title": "Etiqueta 2", "front_subtitle": "Más info", "front_icon_text": "🧭", "card_style": "style-corners", "corner_hover_text": "HELLO" } },
+        { "type": "tag", "settings": { "front_title": "Etiqueta 3", "front_subtitle": "Explorar", "front_icon_text": "🎯", "card_style": "" } }
+      ]
+    }
+  ]
+}
+{% endschema %}
